@@ -45,6 +45,24 @@ class DetectorYOLO:
         self.modelo = YOLO(str(pesos))
 
     def detectar(self, quadro: np.ndarray) -> list[Deteccao]:
-        # >>> TODO: rode self.modelo no quadro (conf=self.p.confianca_minima, imgsz=self.p.tamanho_yolo, classes=list(CLASSES_VEICULO), verbose=False); converta cada caixa (xyxy) em Deteccao com bbox (x, y, w, h) inteiros, centroide e classe; descarte caixas com w * h < self.p.area_minima
-        raise NotImplementedError("TODO — veja a instrução acima e o guia")
+                # >>> TODO
+        r = self.modelo(
+            quadro,
+            conf=self.p.confianca_minima,
+            imgsz=self.p.tamanho_yolo,
+            classes=list(CLASSES_VEICULO),
+            verbose=False,
+        )[0]
+        caixas = r.boxes.xyxy.cpu().numpy()
+        classes = r.boxes.cls.cpu().numpy()
+        deteccoes = []
+        for (x1, y1, x2, y2), classe in zip(caixas, classes):
+            x, y = int(round(float(x1))), int(round(float(y1)))
+            w, h = int(round(float(x2 - x1))), int(round(float(y2 - y1)))
+            if w * h < self.p.area_minima:
+                continue
+            centroide = (float(x1 + x2) / 2, float(y1 + y2) / 2)
+            deteccoes.append(Deteccao(bbox=(x, y, w, h), centroide=centroide,
+                                      classe=CLASSES_VEICULO[int(classe)]))
+        return deteccoes
         # <<< TODO

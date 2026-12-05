@@ -1,0 +1,11 @@
+id;tipo;sentido
+3;carro;subindo
+6;carro;subindo
+10;carro;subindo
+8;carro;descendo
+11;carro;subindo
+13;carro;subindo
+14;carro;subindo
+16;carro;descendo
+17;caminhao;descendo
+20;carro;descendo

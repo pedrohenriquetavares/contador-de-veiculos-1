@@ -30,6 +30,16 @@ def recortar(quadro: np.ndarray, bbox: tuple[float, float, float, float], margem
     embaixo). O resultado nunca sai da imagem e nunca é vazio: a caixa tem
     pelo menos 1x1 pixel.
     """
-    # >>> TODO: amplie a caixa pela margem, limite às bordas do quadro e devolva quadro[y1:y2, x1:x2].copy()
-    raise NotImplementedError("TODO — veja a instrução acima e o guia")
+        # >>> TODO
+    altura, largura = quadro.shape[:2]
+    x, y, w, h = bbox
+    x1 = int(np.floor(x - margem * w))
+    y1 = int(np.floor(y - margem * h))
+    x2 = int(np.ceil(x + w + margem * w))
+    y2 = int(np.ceil(y + h + margem * h))
+    x1 = min(max(x1, 0), largura - 1)
+    y1 = min(max(y1, 0), altura - 1)
+    x2 = max(min(x2, largura), x1 + 1)
+    y2 = max(min(y2, altura), y1 + 1)
+    return quadro[y1:y2, x1:x2].copy()
     # <<< TODO

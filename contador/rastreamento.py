@@ -87,6 +87,43 @@ class RastreadorCentroides:
           * detecções não associadas: viram trilhas novas.
         Retorna a lista de trilhas ainda ativas.
         """
-        # >>> TODO: implemente a associação (ex.: guloso pelos pares mais próximos, respeitando self.p.distancia_maxima); a cada associação, registre o voto da classe em trilha.votos_classe
-        raise NotImplementedError("TODO — veja a instrução acima e o guia")
+                # >>> TODO
+        ids = list(self.trilhas)
+        trilhas_usadas: set[int] = set()
+        deteccoes_usadas: set[int] = set()
+
+        if ids and deteccoes:
+            ct = np.array([self.trilhas[i].centroide for i in ids], dtype=float)
+            cd = np.array([d.centroide for d in deteccoes], dtype=float)
+            dist = np.linalg.norm(ct[:, None, :] - cd[None, :, :], axis=2)
+
+            # do par mais próximo para o mais distante
+            for k in np.argsort(dist, axis=None):
+                i, j = np.unravel_index(k, dist.shape)
+                if dist[i, j] > self.p.distancia_maxima:
+                    break
+                if ids[i] in trilhas_usadas or j in deteccoes_usadas:
+                    continue
+                t, d = self.trilhas[ids[i]], deteccoes[j]
+                t.centroide = d.centroide
+                t.bbox = d.bbox
+                t.idade += 1
+                t.frames_perdido = 0
+                t.historico.append(d.centroide)
+                t.votos_classe[d.classe] += 1
+                trilhas_usadas.add(ids[i])
+                deteccoes_usadas.add(j)
+
+        for id_trilha in ids:
+            if id_trilha not in trilhas_usadas:
+                t = self.trilhas[id_trilha]
+                t.frames_perdido += 1
+                if t.frames_perdido > self.p.max_frames_perdido:
+                    del self.trilhas[id_trilha]
+
+        for j, d in enumerate(deteccoes):
+            if j not in deteccoes_usadas:
+                self._nova_trilha(d)
+
+        return list(self.trilhas.values())
         # <<< TODO
